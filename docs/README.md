@@ -95,3 +95,17 @@ If you have specific data sources, chart types, or analytical methods you’d li
 - Desktop installers: macOS (notarized DMG/PKG), Windows (MSI), Linux (AppImage)
 - Future: distribution via desktop app stores where applicable
 
+### Further reading
+- Software Requirements Specification: SRS.md
+- Architecture overview: ARCHITECTURE.md
+- v1 Specification & Acceptance: SPEC-V1.md
+- Testing strategy: TESTING.md
+- Roadmap: ROADMAP.md
+ - Filter DSL Specification: FILTER_DSL.md
+ - UI/UX Specification (v1): UI_V1.md
+
+### Tech stack (selected)
+- Flutter (Dart) single codebase for iOS, Android, macOS, Windows, Linux
+- Embedded SQLite with Drift ORM
+- See ARCHITECTURE.md for package details and design
+
