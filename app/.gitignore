@@ -1,0 +1,22 @@
+# Flutter / Dart / IDE
+.dart_tool/
+.packages
+build/
+pubspec.lock
+*.iml
+.idea/
+.vscode/
+
+# Generated files
+coverage/
+flutter_export_environment.sh
+
+# macOS / iOS
+DerivedData/
+Pods/
+*.xcworkspace
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
