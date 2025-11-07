@@ -47,3 +47,16 @@ Mobile workflow (`build-mobile.yml`) produces:
 Test workflow (`test.yml`) runs static analysis (`flutter analyze`) and the widget smoke tests.
 
 High-contrast provider currently toggles a flag; a later step will branch theme colors (contrast ratios per `DESIGN_SYSTEM.md`).
+
+### macOS artifacts & Gatekeeper
+CI provides ad-hoc signed zip archives for both Intel (`macos-13`) and Apple Silicon (`macos-14`). After downloading:
+
+1. Unzip the archive.
+2. First launch may show a Gatekeeper warning (unidentified developer).
+3. Right-click the app and choose "Open" to bypass once OR remove quarantine:
+
+```bash
+xattr -d com.apple.quarantine datanet.app
+```
+
+For distribution, replace ad-hoc signing with a Developer ID certificate and notarize/staple the app.
