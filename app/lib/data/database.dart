@@ -36,26 +36,44 @@ class DatasetRows extends Table {
 
 @DriftDatabase(tables: [Datasets, DatasetColumns, DatasetRows])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase._internal() : super(_openConnection());
-  static Future<AppDatabase> create() async => AppDatabase._internal();
+  // Public constructor for app runtime. Uses LazyDatabase under the hood.
+  AppDatabase() : super(_openConnection());
+  // Legacy helper if call sites expect a Future.
+  static Future<AppDatabase> create() async => AppDatabase();
   // Test-only in-memory database
   AppDatabase.memory() : super(NativeDatabase.memory(logStatements: true));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _postCreatePragmasAndIndexes(this);
         },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(this.datasetColumns);
             await m.createTable(this.datasetRows);
           }
+          if (from < 3) {
+            await _postCreatePragmasAndIndexes(this);
+          }
+        },
+        beforeOpen: (details) async {
+          // Enforce foreign keys and switch to WAL mode for better concurrency.
+          await customStatement('PRAGMA foreign_keys = ON');
+          await customStatement('PRAGMA journal_mode = WAL');
+          await customStatement('PRAGMA synchronous = NORMAL');
         },
       );
+
+  static Future<void> _postCreatePragmasAndIndexes(AppDatabase db) async {
+    // Helpful indexes for common lookups
+    await db.customStatement('CREATE INDEX IF NOT EXISTS idx_dataset_columns_dataset_id ON dataset_columns(dataset_id)');
+    await db.customStatement('CREATE INDEX IF NOT EXISTS idx_dataset_rows_dataset_id ON dataset_rows(dataset_id)');
+  }
 
   // Convenience APIs used by the CSV importer
   Future<int> insertDataset({
@@ -80,10 +98,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> insertRows(int datasetId, List<DatasetRowsCompanion> companions) async {
-    // Insert individually (tests revealed batch insert occasionally yielded 0 rows in memory DB)
-    for (final c in companions) {
-      await into(datasetRows).insert(c);
-    }
+    await batch((b) => b.insertAll(this.datasetRows, companions));
   }
 }
 

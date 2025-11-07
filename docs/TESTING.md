@@ -136,3 +136,9 @@ Error handling & resilience
    - Map results to SPEC IDs (A*, D*, T*, P*, E*)
    - Flaky test tracking with quarantine + retries; create follow-up issues
 
+### Appendix: SQLite/Drift testing tips (v1)
+- Prefer `AppDatabase.memory()` for unit/integration tests to avoid platform plugins (e.g., `path_provider`).
+- Wrap multi-table operations in `db.transaction` for parity with production code paths.
+- Close DB instances in `tearDown`/`addTearDown` to avoid multiple-instance warnings and leaks.
+- Generated code (e.g., `database.g.dart`) can be excluded from coverage if desired to focus on authored logic.
+

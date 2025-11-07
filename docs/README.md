@@ -125,3 +125,28 @@ If you have specific data sources, chart types, or analytical methods you’d li
 
 Future (roadmap) additions: data connectors (Postgres, MSSQL), advanced analytics libs, plugin theming adapters.
 
+### SQLite Integration (v1 specifics)
+The embedded database is SQLite, accessed via Drift for typed queries and migrations.
+
+Key implementation points:
+- Connection: LazyDatabase opened in application documents directory (`datanet.db`).
+- Pragmas (applied before open):
+	- `PRAGMA foreign_keys = ON` ensures referential integrity between tables (e.g., dataset columns/rows).
+	- `PRAGMA journal_mode = WAL` improves write concurrency and read performance for interactive charts.
+	- `PRAGMA synchronous = NORMAL` balances durability vs. speed for typical analytical workloads.
+- Schema version: `schemaVersion = 3` with additive migrations. Upgrades create new tables and indexes idempotently.
+- Indexes: dataset-level lookups accelerated via `idx_dataset_columns_dataset_id` and `idx_dataset_rows_dataset_id`.
+- Import pipeline: CSV import runs inside a single transaction; columns and rows are batched for speed and atomicity.
+- Data model (v1 minimal):
+	- `datasets` basic metadata (name, path, rows, cols).
+	- `dataset_columns` inferred type & ordering.
+	- `dataset_rows` raw JSON per row for flexible evolution (future: normalized stats/correlation tables).
+- Testing: Use `AppDatabase.memory()` (in‑memory DB) for fast, plugin‑free tests; wrap multi-table operations in transactions to mirror production behavior.
+- Future evolution: Additional tables for stats, histograms, correlations, filters align with ROADMAP and ARCHITECTURE docs.
+
+Operational guidance:
+- Run `VACUUM` and `ANALYZE` sparingly (e.g., after large imports) for size and plan optimization.
+- Prefer batched inserts (Drift `batch`) inside transactions for predictable performance.
+- Avoid multiple open instances of `AppDatabase` sharing the same file path to prevent race conditions.
+
+

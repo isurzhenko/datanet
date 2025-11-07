@@ -10,12 +10,14 @@ final tokensProvider = FutureProvider<DesignTokens>((ref) async {
   return DesignTokens.load();
 });
 
-final databaseProvider = FutureProvider<AppDatabase>((ref) async {
-  return AppDatabase.create();
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase();
+  ref.onDispose(() => db.close());
+  return db;
 });
 
 final datasetsProvider = StreamProvider.autoDispose((ref) async* {
-  final db = await ref.watch(databaseProvider.future);
+  final db = ref.watch(databaseProvider);
   // Ensure at least one demo row exists
   final all = await db.select(db.datasets).get();
   if (all.isEmpty) {
@@ -45,7 +47,7 @@ final importOptionsProvider = StateProvider<ImportOptionsState>((ref) => const I
 final csvPreviewProvider = FutureProvider<CsvPreview?>((ref) async {
   final opts = ref.watch(importOptionsProvider);
   if (opts.path == null) return null;
-  final db = await ref.watch(databaseProvider.future);
+  final db = ref.watch(databaseProvider);
   final importer = CsvImporter(db);
   final preview = await importer.preview(CsvImportOptions(
     path: opts.path!,
@@ -82,7 +84,7 @@ class ImportController extends StateNotifier<ImportProgressState> {
     if (opts.path == null) return;
     state = state.copyWith(running: true, processed: 0, error: null);
     try {
-      final db = await ref.read(databaseProvider.future);
+  final db = ref.read(databaseProvider);
       final importer = CsvImporter(db);
       int? total; // unknown until parse
       final id = await importer.importFile(

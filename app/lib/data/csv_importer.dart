@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:csv/csv.dart';
 import 'package:datanet/data/database.dart';
-import 'package:drift/drift.dart' show Variable;
 
 enum InferredType { string, integer, double_, boolean, date }
 
@@ -140,54 +139,44 @@ class CsvImporter {
     }
     final types = _inferTypes(headers.length, rows.take(200).toList());
 
-    // Create dataset entry
-    final datasetName = options.datasetName ?? File(options.path).uri.pathSegments.last;
-    final datasetId = await db.insertDataset(name: datasetName, path: options.path, rows: rows.length, cols: headers.length);
+    return await db.transaction(() async {
+      // Create dataset entry
+      final datasetName = options.datasetName ?? File(options.path).uri.pathSegments.last;
+      final datasetId = await db.insertDataset(name: datasetName, path: options.path, rows: rows.length, cols: headers.length);
 
-    // Insert columns metadata
-    final companions = <DatasetColumnsCompanion>[];
-    for (int i = 0; i < headers.length; i++) {
-      final t = types[i];
-      companions.add(DatasetColumnsCompanion.insert(
-        datasetId: datasetId,
-        name: headers[i],
-        inferredType: _typeToString(t),
-        ordinal: i,
-      ));
-    }
-    await db.insertColumns(datasetId, companions);
-
-    // Insert rows (single batch for simplicity and reliability in tests)
-    int processed = 0;
-    final rowCompanionsAll = rows
-        .map((r) => DatasetRowsCompanion.insert(
-              datasetId: datasetId,
-              rawJson: jsonEncode(_rowToMap(headers, types, r)),
-            ))
-        .toList();
-    assert(rows.isNotEmpty == rowCompanionsAll.isNotEmpty, 'Row list unexpectedly empty');
-    if (rowCompanionsAll.isNotEmpty) {
-      if (isCancelled == null || !(await isCancelled())) {
-        await db.insertRows(datasetId, rowCompanionsAll);
-        processed = rowCompanionsAll.length;
-        if (onProgress != null) onProgress(processed);
+      // Insert columns metadata
+      final companions = <DatasetColumnsCompanion>[];
+      for (int i = 0; i < headers.length; i++) {
+        final t = types[i];
+        companions.add(DatasetColumnsCompanion.insert(
+          datasetId: datasetId,
+          name: headers[i],
+          inferredType: _typeToString(t),
+          ordinal: i,
+        ));
       }
-    }
+      await db.insertColumns(datasetId, companions);
 
-    // Debug: verify inserted count matches expectation during tests
-    try {
-      final verify = await db.customSelect(
-        'SELECT COUNT(*) AS c FROM dataset_rows WHERE dataset_id = ?',
-        variables: [Variable<int>(datasetId)],
-      ).getSingle();
-      final inserted = verify.data['c'] as int? ?? -1;
-      assert(inserted == processed, 'Inserted rows ($inserted) do not match expected ($processed)');
-    } catch (_) {
-      // ignore in production
-    }
+      // Insert rows (single batch)
+      int processed = 0;
+      final rowCompanionsAll = rows
+          .map((r) => DatasetRowsCompanion.insert(
+                datasetId: datasetId,
+                rawJson: jsonEncode(_rowToMap(headers, types, r)),
+              ))
+          .toList();
+      assert(rows.isNotEmpty == rowCompanionsAll.isNotEmpty, 'Row list unexpectedly empty');
+      if (rowCompanionsAll.isNotEmpty) {
+        if (isCancelled == null || !(await isCancelled())) {
+          await db.insertRows(datasetId, rowCompanionsAll);
+          processed = rowCompanionsAll.length;
+          if (onProgress != null) onProgress(processed);
+        }
+      }
 
-    await db.upsertDatasetCounts(datasetId, rows: processed, cols: headers.length);
-    return datasetId;
+      await db.upsertDatasetCounts(datasetId, rows: processed, cols: headers.length);
+      return datasetId;
+    });
   }
 
   String _typeToString(InferredType t) {
