@@ -180,6 +180,27 @@ Use md for most horizontal padding; lg for card content; xs only for dense inter
 
 Reduced motion: durations <= 80ms, no translation animations (opacity only).
 
+### 2.6 Elevation tokens (implemented)
+Semantic elevation levels (dp) unify perception of depth:
+- low: base raised surfaces (cards)
+- medium: higher overlays (menus, popovers)
+- high: dialogs and temporary layers
+Dark mode can use an `overlayAlphaDark` token to apply subtle color overlays instead of heavy shadows.
+
+### 2.7 State tokens (implemented)
+State-driven opacity ramps and focus color enable consistent interaction feedback:
+- hoverOpacity: 0.04; focusOpacity: 0.06; pressedOpacity: 0.10; disabledOpacity: 0.40
+- focusColor: brand-aligned focus ring color (light/dark variants)
+Applied to interactive components (e.g., `AppButton`).
+
+### 2.8 Motion tokens (implemented)
+Structured durations and easings consumed by animation code:
+```
+durations: fast=100ms, medium=200ms, slow=300ms
+easings: standard=cubic(0.2,0.0,0.0,1.0), emphasized=cubic(0.3,0.0,0.0,1.0), exit=cubic(0.4,0.0,0.0,1.0)
+```
+Mapped via `MotionTokens` ThemeExtension.
+
 ## 3. Components
 - Buttons: primary, secondary, text, icon; sizes (sm/md/lg)
 - Inputs: text, numeric, slider, select, chips, date/time picker
@@ -223,6 +244,9 @@ Each component defines API, states, and accessibility semantics.
 - Padding md; elevation 2; hover elevation 4 (desktop only).
 - Header: title (h6) + optional actions (icon buttons).
 - Loading skeleton: pulses at 12% opacity change.
+
+#### Components Gallery (implemented)
+Screen route showcasing primitive components (buttons, cards) for visual QA and future golden tests. Accessible via navigation tab "Components".
 
 #### Tooltip
 - Max width 240px; padding sm; arrow size 8; elevation 6.
@@ -294,6 +318,11 @@ High-contrast implementation in Flutter
 - Provide `AppTheme` class exposing tokens; choose variant via `MediaQuery` & user settings.
 - Use `ThemeExtension` for custom token groups (Spacing, Elevation, ChartTheme).
 - Avoid passing raw colors; rely on semantic getters (e.g., `theme.colors.error`) for future flexibility.
+ - ChartTheme added as a ThemeExtension to centralize axis labels, gridlines, and legend spacing.
+ - MotionTokens now parse easing strings (e.g., `cubic(…)`) into Flutter `Curve`s; components use `curveStandard`.
+ - Reduced-motion honored via `MediaQuery.disableAnimations`/`accessibleNavigation`: components shorten animations to zero.
+ - ElevationTokens & MotionTokens integrated in `ThemeData.extensions`; motion easings are strings currently, map to Curves where needed.
+ - Tokens loader includes a plugin token merge stub that accepts `plugin.<name>.colors` and exposes them under namespaced keys.
 
 ## 7. Internationalization
 - Number/date formatting via intl; respect locale in axes and tooltips
@@ -341,6 +370,11 @@ Schema: tokens JSON structure is defined in `tokens.schema.json`.
 - Contrast tests: programmatically compute luminance pairs (future tooling).
 - Lint: forbid direct `Color(0xFF...)` outside token files.
 - Snapshot tests for chart legends with long labels & truncation.
+ - Scripts integrated: `tool/build_tokens.dart` generates `lib/generated/tokens.g.dart`; `tool/contrast_audit.dart` enforces ≥4.5:1 for key pairs in CI; test workflow runs both before analysis.
+ - Expanded audit pairs include `focus-ring` vs `background` and `border` vs `surface`.
+
+### 12.1 Contrast audit pairs (current)
+Pairs checked (both modes): on-background/background, on-surface/surface, primary/600/background, accent/600/background, error/600/background. Threshold: ≥4.5:1; failing ratios break CI.
 
 ## 13. Examples (Dart snippets - pseudo)
 ```dart
@@ -367,6 +401,7 @@ Padding(padding: EdgeInsets.all(context.appTheme.spacing.md), child: child);
 - Adding a component: implement contract template, write golden tests (light/dark), update checklist.
 - Adding chart type: create adapter referencing ChartTheme; update style matrix & legend behavior.
  - Plugin theming adapter: see `PLUGIN_THEMING_ADAPTER.md` to theme third-party chart libraries consistently.
+ - Plugin token merge: tokens loader merges `plugin.<name>.colors` into namespaced color entries without overriding core keys.
 
 ## 15. Future placeholders
 - Automated accessibility reporting.

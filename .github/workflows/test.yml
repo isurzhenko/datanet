@@ -16,6 +16,12 @@ jobs:
       - name: Flutter pub get
         working-directory: app
         run: flutter pub get
+      - name: Generate token constants
+        working-directory: app
+        run: dart run tool/build_tokens.dart
+      - name: Contrast audit
+        working-directory: app
+        run: dart run tool/contrast_audit.dart
       - name: Analyze
         working-directory: app
         run: flutter analyze

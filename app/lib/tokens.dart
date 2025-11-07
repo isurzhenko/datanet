@@ -9,7 +9,8 @@ class DesignTokens {
   static Future<DesignTokens> load() async {
     try {
       final jsonStr = await rootBundle.loadString('assets/tokens.json');
-      return DesignTokens(json.decode(jsonStr) as Map<String, dynamic>);
+      final map = json.decode(jsonStr) as Map<String, dynamic>;
+      return DesignTokens(_mergePluginTokens(map));
     } catch (_) {
       return DesignTokens({});
     }
@@ -36,6 +37,28 @@ class DesignTokens {
       return Color(int.parse(buffer.toString(), radix: 16));
     }
     return null;
+  }
+
+  // Placeholder: merge plugin token namespaces of form plugin.<name>.colors into core colors without overriding.
+  static Map<String, dynamic> _mergePluginTokens(Map<String, dynamic> base) {
+    final merged = Map<String, dynamic>.from(base);
+    for (final entry in base.entries) {
+      if (entry.key.startsWith('plugin.') && entry.value is Map<String, dynamic>) {
+        final pluginMap = entry.value as Map<String, dynamic>;
+        final pluginColors = pluginMap['colors'] as Map<String, dynamic>?;
+        if (pluginColors != null) {
+          final colors = (merged['colors'] as Map<String, dynamic>? ?? {});
+          pluginColors.forEach((k, v) {
+            final namespacedKey = 'plugin:${k}';
+            if (!colors.containsKey(namespacedKey)) {
+              colors[namespacedKey] = v;
+            }
+          });
+          merged['colors'] = colors;
+        }
+      }
+    }
+    return merged;
   }
 }
 
@@ -103,5 +126,117 @@ class FocusRingTokens extends ThemeExtension<FocusRingTokens> {
 
   @override
   ThemeExtension<FocusRingTokens> lerp(ThemeExtension<FocusRingTokens>? other, double t) => this;
+}
+
+class ElevationTokens extends ThemeExtension<ElevationTokens> {
+  final double low;
+  final double medium;
+  final double high;
+  final double overlayAlphaDark;
+  const ElevationTokens({
+    required this.low,
+    required this.medium,
+    required this.high,
+    required this.overlayAlphaDark,
+  });
+
+  factory ElevationTokens.from(DesignTokens? tokens) {
+    final map = tokens?.raw['elevation'] as Map<String, dynamic>?;
+    return ElevationTokens(
+      low: (map?['low'] as num?)?.toDouble() ?? 1.0,
+      medium: (map?['medium'] as num?)?.toDouble() ?? 3.0,
+      high: (map?['high'] as num?)?.toDouble() ?? 6.0,
+      overlayAlphaDark: (map?['overlayAlphaDark'] as num?)?.toDouble() ?? 0.08,
+    );
+  }
+
+  @override
+  ElevationTokens copyWith({double? low, double? medium, double? high, double? overlayAlphaDark}) => ElevationTokens(
+        low: low ?? this.low,
+        medium: medium ?? this.medium,
+        high: high ?? this.high,
+        overlayAlphaDark: overlayAlphaDark ?? this.overlayAlphaDark,
+      );
+
+  @override
+  ThemeExtension<ElevationTokens> lerp(ThemeExtension<ElevationTokens>? other, double t) => this;
+}
+
+class MotionTokens extends ThemeExtension<MotionTokens> {
+  final Duration fast;
+  final Duration medium;
+  final Duration slow;
+  final String easingStandard;
+  final String? easingEmphasized;
+  final String? easingExit;
+  final Curve curveStandard;
+  final Curve? curveEmphasized;
+  final Curve? curveExit;
+  const MotionTokens({
+    required this.fast,
+    required this.medium,
+    required this.slow,
+    required this.easingStandard,
+    this.easingEmphasized,
+    this.easingExit,
+    required this.curveStandard,
+    this.curveEmphasized,
+    this.curveExit,
+  });
+
+  factory MotionTokens.from(DesignTokens? tokens) {
+    final map = tokens?.raw['motion'] as Map<String, dynamic>?;
+    final durations = map?['durations'] as Map<String, dynamic>?;
+    final easings = map?['easings'] as Map<String, dynamic>?;
+    int _ms(String k, int d) => (durations?[k] as num?)?.toInt() ?? d;
+    String? _ease(String k) => easings?[k] as String?;
+    return MotionTokens(
+      fast: Duration(milliseconds: _ms('fast', 100)),
+      medium: Duration(milliseconds: _ms('medium', 200)),
+      slow: Duration(milliseconds: _ms('slow', 300)),
+      easingStandard: _ease('standard') ?? 'cubic(0.2,0.0,0.0,1.0)',
+      easingEmphasized: _ease('emphasized'),
+      easingExit: _ease('exit'),
+      curveStandard: _parseCurve(_ease('standard') ?? 'cubic(0.2,0.0,0.0,1.0)'),
+      curveEmphasized: _ease('emphasized') != null ? _parseCurve(_ease('emphasized')!) : null,
+      curveExit: _ease('exit') != null ? _parseCurve(_ease('exit')!) : null,
+    );
+  }
+
+  static Curve _parseCurve(String spec) {
+    // Format: cubic(x1,y1,x2,y2) or predefined: linear, easeIn, easeOut, easeInOut
+    spec = spec.trim();
+    if (spec == 'linear') return Curves.linear;
+    if (spec == 'easeIn') return Curves.easeIn;
+    if (spec == 'easeOut') return Curves.easeOut;
+    if (spec == 'easeInOut') return Curves.easeInOut;
+    final cubic = RegExp(r'^cubic\(([-0-9.]+),([-0-9.]+),([-0-9.]+),([-0-9.]+)\)$');
+    final m = cubic.firstMatch(spec);
+    if (m != null) {
+      final x1 = double.parse(m.group(1)!);
+      final y1 = double.parse(m.group(2)!);
+      final x2 = double.parse(m.group(3)!);
+      final y2 = double.parse(m.group(4)!);
+      return Cubic(x1, y1, x2, y2);
+    }
+    // Fallback
+    return Curves.easeInOut;
+  }
+
+  @override
+  MotionTokens copyWith({Duration? fast, Duration? medium, Duration? slow, String? easingStandard, String? easingEmphasized, String? easingExit}) => MotionTokens(
+        fast: fast ?? this.fast,
+        medium: medium ?? this.medium,
+        slow: slow ?? this.slow,
+        easingStandard: easingStandard ?? this.easingStandard,
+        easingEmphasized: easingEmphasized ?? this.easingEmphasized,
+        easingExit: easingExit ?? this.easingExit,
+    curveStandard: curveStandard,
+    curveEmphasized: curveEmphasized,
+    curveExit: curveExit,
+      );
+
+  @override
+  ThemeExtension<MotionTokens> lerp(ThemeExtension<MotionTokens>? other, double t) => this;
 }
 

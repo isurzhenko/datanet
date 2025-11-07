@@ -70,6 +70,65 @@
       },
       "required": ["categoricalSequence"],
       "additionalProperties": false
+    },
+    "elevation": {
+      "type": "object",
+      "description": "Semantic elevation levels in dp with optional overlay alpha for dark mode.",
+      "properties": {
+        "low": {"type": "integer", "minimum": 0},
+        "medium": {"type": "integer", "minimum": 0},
+        "high": {"type": "integer", "minimum": 0},
+        "overlayAlphaDark": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "required": ["low", "medium", "high"],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "description": "State colors and opacities for interactive components.",
+      "properties": {
+        "hoverOpacity": {"type": "number", "minimum": 0, "maximum": 1},
+        "focusOpacity": {"type": "number", "minimum": 0, "maximum": 1},
+        "pressedOpacity": {"type": "number", "minimum": 0, "maximum": 1},
+        "disabledOpacity": {"type": "number", "minimum": 0, "maximum": 1},
+        "focusColor": {
+          "type": "object",
+          "properties": {
+            "light": {"type": "string", "pattern": "^#([0-9A-Fa-f]{6})$"},
+            "dark": {"type": "string", "pattern": "^#([0-9A-Fa-f]{6})$"}
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "description": "Motion tokens for durations and curves.",
+      "properties": {
+        "durations": {
+          "type": "object",
+          "properties": {
+            "fast": {"type": "integer", "minimum": 0},
+            "medium": {"type": "integer", "minimum": 0},
+            "slow": {"type": "integer", "minimum": 0}
+          },
+          "required": ["fast", "medium", "slow"],
+          "additionalProperties": false
+        },
+        "easings": {
+          "type": "object",
+          "properties": {
+            "standard": {"type": "string"},
+            "emphasized": {"type": "string"},
+            "exit": {"type": "string"}
+          },
+          "required": ["standard"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

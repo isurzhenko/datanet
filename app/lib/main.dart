@@ -8,6 +8,7 @@ import 'package:datanet/screens/explore_screen.dart';
 import 'package:datanet/screens/saved_screen.dart';
 import 'package:datanet/screens/export_screen.dart';
 import 'package:datanet/screens/settings_screen.dart';
+import 'package:datanet/screens/components_gallery_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,7 +48,7 @@ class _DatanetAppState extends State<DatanetApp> {
   }
 }
 
-enum _Section { datasets, explore, saved, export, settings }
+enum _Section { datasets, explore, saved, export, components, settings }
 
 class _RootNav extends StatefulWidget {
   const _RootNav();
@@ -78,6 +79,7 @@ class _RootNavState extends State<_RootNav> {
                 NavigationRailDestination(icon: Icon(Icons.explore), label: Text('Explore')),
                 NavigationRailDestination(icon: Icon(Icons.bookmark), label: Text('Saved')),
                 NavigationRailDestination(icon: Icon(Icons.ios_share), label: Text('Export')),
+                NavigationRailDestination(icon: Icon(Icons.widgets), label: Text('Components')),
                 NavigationRailDestination(icon: Icon(Icons.settings), label: Text('Settings')),
               ],
             ),
@@ -99,6 +101,7 @@ class _RootNavState extends State<_RootNav> {
           NavigationDestination(icon: Icon(Icons.explore), label: 'Explore'),
           NavigationDestination(icon: Icon(Icons.bookmark), label: 'Saved'),
           NavigationDestination(icon: Icon(Icons.ios_share), label: 'Export'),
+          NavigationDestination(icon: Icon(Icons.widgets), label: 'Components'),
           NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
         ],
       ),
@@ -115,6 +118,8 @@ class _RootNavState extends State<_RootNav> {
         return const SavedScreen();
       case _Section.export:
         return const ExportScreen();
+      case _Section.components:
+        return const ComponentsGalleryScreen();
       case _Section.settings:
         return const SettingsScreen();
     }

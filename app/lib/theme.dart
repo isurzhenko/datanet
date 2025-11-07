@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:datanet/tokens.dart';
+import 'package:datanet/chart_theme.dart';
 
 ThemeData buildLightTheme({DesignTokens? tokens, bool highContrast = false}) {
   final base = ThemeData.light(useMaterial3: true);
@@ -51,6 +52,9 @@ ThemeData buildLightTheme({DesignTokens? tokens, bool highContrast = false}) {
         color: tokens?.color('focus-ring', Brightness.light, fallback: secondary) ?? secondary,
         thickness: highContrast ? 3.0 : 2.0,
       ),
+      ElevationTokens.from(tokens),
+      MotionTokens.from(tokens),
+      ChartTheme.from(base.copyWith(colorScheme: colorScheme)),
     ],
     scaffoldBackgroundColor: background,
     dividerColor: surfaceVariant,
@@ -109,6 +113,9 @@ ThemeData buildDarkTheme({DesignTokens? tokens, bool highContrast = false}) {
         color: tokens?.color('focus-ring', Brightness.dark, fallback: secondary) ?? secondary,
         thickness: highContrast ? 3.0 : 2.0,
       ),
+      ElevationTokens.from(tokens),
+      MotionTokens.from(tokens),
+      ChartTheme.from(base.copyWith(colorScheme: colorScheme)),
     ],
     scaffoldBackgroundColor: background,
     dividerColor: surfaceVariant,
