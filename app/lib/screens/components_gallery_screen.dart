@@ -27,6 +27,9 @@ class ComponentsGalleryScreen extends StatelessWidget {
           _Section(title: 'Select & Chips'),
           _SelectChipsDemo(),
           SizedBox(height: 16),
+          _Section(title: 'Multi-select Chip Group'),
+          _ChipGroupDemo(),
+          SizedBox(height: 16),
           _Section(title: 'Slider'),
           _SliderDemo(),
           SizedBox(height: 16),
@@ -209,6 +212,30 @@ class _LegendDemoState extends State<_LegendDemo> {
 class _NumericInputDemo extends StatefulWidget {
   @override
   State<_NumericInputDemo> createState() => _NumericInputDemoState();
+}
+
+class _ChipGroupDemo extends StatefulWidget {
+  @override
+  State<_ChipGroupDemo> createState() => _ChipGroupDemoState();
+}
+
+class _ChipGroupDemoState extends State<_ChipGroupDemo> {
+  Set<String> _selected = {'US'};
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppChipGroup(
+          options: const ['US', 'CA', 'DE', 'FR'],
+          initialSelected: _selected,
+          onChanged: (s) => setState(() => _selected = s),
+        ),
+        const SizedBox(height: 8),
+        Text('Selected: ${_selected.join(', ')}'),
+      ],
+    );
+  }
 }
 
 class _NumericInputDemoState extends State<_NumericInputDemo> {

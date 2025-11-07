@@ -193,6 +193,46 @@ State-driven opacity ramps and focus color enable consistent interaction feedbac
 - focusColor: brand-aligned focus ring color (light/dark variants)
 Applied to interactive components (e.g., `AppButton`).
 
+#### 2.7.1 Consumption patterns (Flutter)
+- General rule: prefer overlays/alpha to preserve base hues; avoid ad-hoc darken/lighten logic in components.
+- Mapping to states
+  - Hover: apply a subtle overlay (or reduce background alpha) using `hoverOpacity`.
+  - Pressed: stronger overlay using `pressedOpacity`.
+  - Focus: show an outline using `focusColorLight/Dark` plus FocusRing thickness tokens; do not change fill.
+  - Disabled: reduce content alpha by `disabledOpacity`; remove elevation and disable interactions.
+- Brightness-aware
+  - Choose `focusColorLight` in light themes and `focusColorDark` in dark themes.
+  - For surface containers, an easy approach is `bg' = bg.withOpacity(1 - hoverOpacity)` for hover and `1 - pressedOpacity` for pressed.
+- Material state integration
+  - Use `MaterialStateProperty.resolveWith` to derive colors/decoration per state; ensure `disabled` and `selected` have highest precedence when applicable.
+- Accessibility
+  - Always show visible focus rings on keyboard focus, even if mouse hover is present.
+  - Respect reduce-motion by shortening or removing hover/pressed animations; maintain color feedback.
+
+Example (Dart, simplified):
+```dart
+final state = Theme.of(context).extension<InteractionStateTokens>()!;
+final focus = Theme.of(context).extension<FocusRingTokens>()!;
+final bg = colors.secondaryContainer;
+
+final decoration = MaterialStateProperty.resolveWith<BoxDecoration>((states) {
+  double opacity = 1.0;
+  if (states.contains(MaterialState.disabled)) opacity -= state.disabledOpacity;
+  else if (states.contains(MaterialState.pressed)) opacity -= state.pressedOpacity;
+  else if (states.contains(MaterialState.hovered)) opacity -= state.hoverOpacity;
+  return BoxDecoration(
+    color: bg.withOpacity(opacity),
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: colors.outlineVariant),
+  );
+});
+
+// Focus ring (outline)
+final focusColor = Theme.of(context).brightness == Brightness.dark
+  ? state.focusColorDark
+  : state.focusColorLight;
+```
+
 ### 2.8 Motion tokens (implemented)
 Structured durations and easings consumed by animation code:
 ```

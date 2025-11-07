@@ -11,3 +11,4 @@ export 'app_dialog.dart';
 export 'app_empty_state.dart';
 export 'app_chart_legend.dart';
 export 'app_numeric_input.dart';
+export 'app_chip_group.dart';

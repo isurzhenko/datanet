@@ -9,6 +9,11 @@ import 'package:datanet/screens/saved_screen.dart';
 import 'package:datanet/screens/export_screen.dart';
 import 'package:datanet/screens/settings_screen.dart';
 import 'package:datanet/screens/components_gallery_screen.dart';
+import 'package:datanet/screens/splash_screen.dart';
+import 'package:datanet/screens/onboarding_screen.dart';
+import 'package:datanet/screens/import_wizard_screen.dart';
+import 'package:datanet/screens/chart_detail_screen.dart';
+import 'package:datanet/screens/filter_builder_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +48,15 @@ class _DatanetAppState extends State<DatanetApp> {
       themeMode: ThemeMode.system,
       theme: themeLight,
       darkTheme: themeDark,
-      home: const ProviderScope(child: _RootNav()),
+      initialRoute: '/splash',
+      routes: {
+        '/splash': (_) => const SplashScreen(),
+        '/onboarding': (_) => const OnboardingScreen(),
+        '/home': (_) => const ProviderScope(child: _RootNav()),
+        '/import': (_) => const ImportWizardScreen(),
+        '/chart': (_) => const ChartDetailScreen(),
+        '/filters': (_) => const FilterBuilderScreen(),
+      },
     );
   }
 }

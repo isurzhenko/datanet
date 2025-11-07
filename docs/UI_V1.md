@@ -12,12 +12,12 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
  - Routing pattern: Named routes with guarded middleware checking dataset selection.
 
 ## 2. Screens overview
-1) Splash
+1) Splash (stubbed)
 - Shows app logo, brief loading; routes to Onboarding or Home.
  - Duration: minimal (≤1s); performs initial SQLite integrity check.
  - Error state: if DB path inaccessible, prompt user to reselect before proceeding.
 
-2) Onboarding (first run)
+2) Onboarding (first run) — stubbed
 - Choose app language (locale autodetected with override)
 - Choose default theme (light/dark/system)
 - Set default database location (with change later option)
@@ -36,7 +36,7 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
  - Delete confirmation: shows dataset name and irreversible warning.
  - Error states: read-only file system (disable rename/delete with tooltip).
 
-4) Import Wizard
+4) Import Wizard — stubbed UI only
 - Step 1: Select CSV and SQLite destination path
 - Step 2: Schema preview & type overrides (SQL-aligned types)
 - Step 3: Import progress with stats computed incrementally
@@ -49,7 +49,7 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
  - Bad rows dialog: table with row number, truncated contents, reason code; bulk action buttons.
  - Cancellation: if canceled mid-import, partial DB removed (prompt to keep for partial analysis? v1: remove).
 
-5) Explore — Overview
+5) Explore — Overview — stubbed (cards, global filter bar)
 - Layout: responsive grid of cards
   - Data quality summary (row count, null rate, distinct counts for key columns)
   - Distribution cards for selected columns (hist/bar)
@@ -63,7 +63,7 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
  - Empty states: if no columns selected for distribution preview, show hint to add columns.
  - Filter chips: display concise syntax; truncation with tooltip for long value lists.
 
-6) Explore — Chart detail
+6) Explore — Chart detail — stubbed UI only
 - Chart types: Time series, Bar, Line, Pie, Scatter, Heatmap
 - Controls (contextual):
   - Encodings: X, Y, Color/Group, Aggregation (sum/mean/median/count)
@@ -78,7 +78,7 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
  - Heatmap: color scale legend; hover tooltip showing value + correlation coefficient.
  - Accessibility: high-contrast focus outlines; keyboard zoom (Ctrl/Cmd +/-) fallback.
 
-7) Filter Builder
+7) Filter Builder — stubbed UI only
 - Type-aware controls:
   - Categorical: multi-select chips/dropdown (IN/NOT IN)
   - Numeric: min/max sliders, BETWEEN, gt/gte/lt/lte; quick presets (top N, percentile)
@@ -92,14 +92,14 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
  - Error surfacing: show badge count of invalid predicates; disable Apply until resolved.
  - Preview: row count estimate (SELECT COUNT(*)) before applying (async; can skip if expensive).
 
-8) Saved Searches
+8) Saved Searches — pending
 - List: name, created date, preview of predicates
 - Actions: Apply, Rename, Delete, Duplicate
  - Sorting: alphabetical or last used.
  - Validation: if schema changed (column removed), show warning icon; allow edit to fix.
  - Duplicate: appends "(copy)" and opens rename inline.
 
-9) Export
+9) Export — pending
 - Export what: current chart or overview dashboard
 - Format: PNG, PDF
 - Metadata: toggle inclusion; granular checklist (filters, timestamps, version)
@@ -109,7 +109,7 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
  - Resolution settings: default 2x; user can adjust (warn large sizes).
  - Error handling: disk write failure (permission/full) → retry or choose new path.
 
-10) Settings
+10) Settings — partial (high contrast toggle)
 - General: language/locale, theme (light/dark/system), palette softness
 - Data: default SQLite location, confirm on each import (toggle), time/date defaults
 - Privacy: biometric verification toggle where supported
@@ -183,6 +183,7 @@ Design tokens, component styling, and accessibility guidelines are defined in DE
 - A user can export PNG/PDF with optional metadata
 - The app works offline and behaves consistently on desktop and mobile
  - Performance: first chart render ≤500ms after Explore Overview loads.
+   (Stub phase: no real chart rendering yet.)
  - Accessibility: all interactive elements reachable via keyboard; focus order logical.
  - Error resilience: deliberate malformed CSV import leads to actionable bad rows dialog, not crash.
 
@@ -201,3 +202,11 @@ flowchart TD
 
 ---
 References: `FILTER_DSL.md` (filter grammar), `SRS.md` (requirements), `ARCHITECTURE.md` (flows, data model).
+
+---
+Implementation status summary (startup scaffolding):
+- Routes active: /splash, /onboarding, /home, /import, /chart, /filters
+- Shared AppScaffold added (app bar + optional global filter bar)
+- Dataset & Explore screens use card/grid placeholders
+- Import wizard, chart detail, filter builder stubs created; logic & persistence TODO
+- Interaction tokens integrated in components (see DESIGN_SYSTEM.md update pending)

@@ -111,3 +111,17 @@ If you have specific data sources, chart types, or analytical methods you’d li
 - Embedded SQLite with Drift ORM
 - See ARCHITECTURE.md for package details and design
 
+### v1 Dependency Rationale (App Layer)
+| Category | Package | Purpose |
+|----------|---------|---------|
+| State mgmt | flutter_riverpod | Lightweight reactive providers for settings & future data contexts |
+| Database | drift + sqlite3_flutter_libs | Typed SQLite access, code generation, native bundles |
+| Paths | path_provider + path | Cross-platform filesystem locations & path utilities |
+| Import | file_picker + csv | User file selection & CSV parsing for Import Wizard |
+| Charts | fl_chart | Initial chart rendering (wrapped later with adapter for pluggability) |
+| Export | screenshot + pdf + printing | Capture widgets to images, generate/export PDF, print integration |
+| Codegen | build_runner + drift_dev + json_serializable | Generate drift database, potential models, and JSON helpers |
+| Utils | collection | Common iterable helpers (grouping, equality) |
+
+Future (roadmap) additions: data connectors (Postgres, MSSQL), advanced analytics libs, plugin theming adapters.
+
