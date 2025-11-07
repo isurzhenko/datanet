@@ -240,3 +240,54 @@ class MotionTokens extends ThemeExtension<MotionTokens> {
   ThemeExtension<MotionTokens> lerp(ThemeExtension<MotionTokens>? other, double t) => this;
 }
 
+class InteractionStateTokens extends ThemeExtension<InteractionStateTokens> {
+  final double hoverOpacity;
+  final double focusOpacity;
+  final double pressedOpacity;
+  final double disabledOpacity;
+  final Color focusColorLight;
+  final Color focusColorDark;
+  const InteractionStateTokens({
+    required this.hoverOpacity,
+    required this.focusOpacity,
+    required this.pressedOpacity,
+    required this.disabledOpacity,
+    required this.focusColorLight,
+    required this.focusColorDark,
+  });
+
+  factory InteractionStateTokens.from(DesignTokens? tokens) {
+    final map = tokens?.raw['state'] as Map<String, dynamic>?;
+  Color _parse(String? hex) => DesignTokens._parseHex(hex) ?? Colors.transparent;
+    final focusMap = map?['focusColor'] as Map<String, dynamic>?;
+    return InteractionStateTokens(
+      hoverOpacity: (map?['hoverOpacity'] as num?)?.toDouble() ?? 0.04,
+      focusOpacity: (map?['focusOpacity'] as num?)?.toDouble() ?? 0.06,
+      pressedOpacity: (map?['pressedOpacity'] as num?)?.toDouble() ?? 0.10,
+      disabledOpacity: (map?['disabledOpacity'] as num?)?.toDouble() ?? 0.40,
+      focusColorLight: _parse(focusMap?['light'] as String?),
+      focusColorDark: _parse(focusMap?['dark'] as String?),
+    );
+  }
+
+  @override
+  InteractionStateTokens copyWith({
+    double? hoverOpacity,
+    double? focusOpacity,
+    double? pressedOpacity,
+    double? disabledOpacity,
+    Color? focusColorLight,
+    Color? focusColorDark,
+  }) => InteractionStateTokens(
+        hoverOpacity: hoverOpacity ?? this.hoverOpacity,
+        focusOpacity: focusOpacity ?? this.focusOpacity,
+        pressedOpacity: pressedOpacity ?? this.pressedOpacity,
+        disabledOpacity: disabledOpacity ?? this.disabledOpacity,
+        focusColorLight: focusColorLight ?? this.focusColorLight,
+        focusColorDark: focusColorDark ?? this.focusColorDark,
+      );
+
+  @override
+  ThemeExtension<InteractionStateTokens> lerp(ThemeExtension<InteractionStateTokens>? other, double t) => this;
+}
+

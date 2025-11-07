@@ -41,18 +41,20 @@ class AppButton extends StatelessWidget {
 
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
 
+    final stateTokens = theme.extension<InteractionStateTokens>();
     final button = ElevatedButton(
       style: ButtonStyle(
-        shape: WidgetStatePropertyAll(shape),
-        backgroundColor: WidgetStateProperty.resolveWith((states) {
-          if (!isEnabled) return bg.withOpacity(0.5);
-          if (states.contains(WidgetState.pressed)) return bg.withOpacity(0.9);
-          if (states.contains(WidgetState.hovered)) return bg.withOpacity(0.96);
+        shape: MaterialStatePropertyAll(shape),
+        backgroundColor: MaterialStateProperty.resolveWith((states) {
+          if (!isEnabled) return bg.withOpacity(stateTokens?.disabledOpacity ?? 0.5);
+          if (states.contains(MaterialState.pressed)) return bg.withOpacity(1 - (stateTokens?.pressedOpacity ?? 0.1));
+          if (states.contains(MaterialState.hovered)) return bg.withOpacity(1 - (stateTokens?.hoverOpacity ?? 0.04));
+          if (states.contains(MaterialState.focused)) return bg.withOpacity(1 - (stateTokens?.focusOpacity ?? 0.06));
           return bg;
         }),
-        foregroundColor: WidgetStatePropertyAll(fg),
-        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spacing.md, vertical: spacing.sm)),
-        elevation: WidgetStatePropertyAll(theme.extension<ElevationTokens>()?.medium ?? 3.0),
+        foregroundColor: MaterialStatePropertyAll(fg),
+        padding: MaterialStatePropertyAll(EdgeInsets.symmetric(horizontal: spacing.md, vertical: spacing.sm)),
+        elevation: MaterialStatePropertyAll(theme.extension<ElevationTokens>()?.medium ?? 3.0),
       ),
       onPressed: onPressed,
       child: Row(

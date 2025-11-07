@@ -342,11 +342,7 @@ High-contrast implementation in Flutter
 - Overuse of bright accents reducing data salience.
 
 ## 9. Implementation checklist
-- [ ] Theme data object with light/dark token maps
-- [ ] ChartTheme class applied to all chart adapters
-- [ ] Shared component library (Buttons, Inputs, Cards, EmptyState, Banner)
-- [ ] Accessibility audit checklist integrated in CI (lint for colors/contrast TBD)
-- [ ] Documentation examples with code snippets (later)
+  - Planned additions for v1 generic components: InputText, NumericInput, Slider, Select, MultiSelectChip, DateRangePicker wrapper, Tooltip, Snackbar helper, Dialog, EmptyState, ChartLegend.
  - [ ] Contrast test script integrated (future)
 
 Schema: tokens JSON structure is defined in `tokens.schema.json`.
