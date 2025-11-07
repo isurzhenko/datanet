@@ -58,6 +58,126 @@ Indexes & constraints (performance):
 - correlations: (dataset_id, col_a, col_b, method) UNIQUE
 - filters: (dataset_id, name) UNIQUE
 
+### 4.1 Data model evolution (v1 → v26)
+This outlines how the schema evolves across the 26 releases in the roadmap. Migrations are additive-first, backward compatible where feasible, and orchestrated via Drift migrations with a `schema_version` record.
+
+General migration strategy
+- Maintain a `schema_version` singleton row in `settings` (key: `schema_version`) in v1; move to a dedicated `schema_migrations(version INT, applied_at)` table when introduced below.
+- Prefer additive columns/tables with NULL-safe defaults; backfill in background jobs for large data.
+- Gate new features on presence of required columns/tables to allow rollbacks.
+
+v1 — Baseline
+- Tables: datasets, columns, stats, histograms, correlations, filters, settings (as listed above).
+- Indexes as listed above.
+
+v2 — Import & schema UX polish
+- columns: add `source_name TEXT NULL` (original header) and `is_excluded INTEGER DEFAULT 0` (treated as boolean).
+- filters: add `updated_at DATETIME NULL`.
+- Migrations: backfill `source_name = name` for all columns.
+
+v3 — Filter Builder + DSL foundation
+- filters: add `definition_version INTEGER DEFAULT 1` to version the DSL payload; add index on `(dataset_id, updated_at)`.
+- Optional: introduce `schema_migrations(version INT PRIMARY KEY, applied_at DATETIME)` and migrate `schema_version` from settings.
+
+v4 — Overview & chart usability
+- New table `dashboard_cards(id PK, dataset_id FK, kind TEXT, payload_json TEXT, sort_index INTEGER, created_at)` to store overview/pinned cards (e.g., distributions to render on Overview).
+- Index on `dashboard_cards(dataset_id, sort_index)`.
+
+v5 — Export UX and fidelity
+- New table `exports(id PK, dataset_id FK, what TEXT, format TEXT, dest_path TEXT, bytes INTEGER, success INTEGER, created_at DATETIME)` for recent export history (optional; can be purged).
+- Index on `exports(dataset_id, created_at DESC)`.
+
+v6 — Performance hardening
+- Index additions: common filter targets (dataset-specific) created on demand and recorded in `settings` (key: `indexes_created_json`).
+- No table changes.
+
+v7 — Accessibility baseline
+- No schema changes.
+
+v8 — Design system enforcement (incl. high-contrast)
+- settings: add keys for theme preferences (`theme_mode`, `high_contrast_override`); no structural change.
+
+v9 — Chart set refinements
+- New table `column_prefs(id PK, dataset_id FK, column_id FK, hist_bins INTEGER NULL, format_overrides_json TEXT NULL, created_at)` for per-column visualization prefs.
+- Unique index on `column_prefs(dataset_id, column_id)`.
+
+v10 — Excel import (XLSX)
+- New generic source registry: `sources(id PK, kind TEXT, label TEXT, config_json TEXT, created_at, updated_at)`.
+- Import sessions: `imports(id PK, dataset_id FK, source_id FK, started_at, finished_at, status TEXT, stats_json TEXT)`.
+- Source mapping: `source_columns(id PK, source_id FK, dataset_id FK, column_id FK, source_name TEXT, transform_json TEXT)`.
+- Indexes: `imports(dataset_id, started_at DESC)`, `source_columns(dataset_id, column_id)`.
+
+v11 — Google Sheets import (guided)
+- sources: allow `kind='sheets'`; store export guidance metadata in `config_json`.
+- No new tables.
+
+v12 — SQL connectors I (SQLite, Postgres)
+- sources: allow `kind in ('sqlite','postgres')`; extend `config_json` with DSN/credentials (stored locally).
+- Optional `connection_profiles(id PK, label TEXT, source_id FK)` if multiple DSNs per label are needed.
+
+v13 — SQL connectors II (MSSQL, MySQL)
+- sources: allow `kind in ('mssql','mysql')`.
+- No new tables.
+
+v14 — Background jobs framework
+- New `jobs(id PK, type TEXT, state TEXT, created_at, started_at, finished_at, payload_json TEXT, error_text TEXT)`.
+- Index on `jobs(state, created_at DESC)`.
+
+v15 — Advanced analytics I: Regression
+- New `models(id PK, dataset_id FK, type TEXT, spec_json TEXT, created_at)`.
+- New `model_metrics(id PK, model_id FK, name TEXT, value REAL)`.
+- New `model_coefficients(id PK, model_id FK, feature TEXT, coefficient REAL, stderr REAL NULL, p_value REAL NULL)`.
+- Indexes: `model_metrics(model_id)`, `model_coefficients(model_id)`.
+
+v16 — Advanced analytics II: Clustering
+- New `cluster_runs(id PK, dataset_id FK, algorithm TEXT, params_json TEXT, created_at)`.
+- New `cluster_centroids(id PK, run_id FK, cluster_index INTEGER, centroid_json TEXT, count INTEGER)`.
+- Note: per-row assignments are intentionally omitted in v1–v26 for portability; summaries only.
+
+v17 — Advanced analytics III: Anomaly detection
+- New `anomalies(id PK, dataset_id FK, column_id FK NULL, ts DATETIME NULL, row_ref TEXT NULL, score REAL, method TEXT, created_at)`.
+- Index on `anomalies(dataset_id, created_at DESC)` and optionally `(dataset_id, ts)` for time-series anomalies.
+
+v18 — Additional charts I (pair/parallel)
+- No schema changes; leverage existing stats/histograms.
+
+v19 — Time-series deepening (seasonality, forecasts)
+- New `decompositions(id PK, dataset_id FK, column_id FK, method TEXT, components_json TEXT, created_at)`.
+- New `forecasts(id PK, dataset_id FK, column_id FK, method TEXT, horizon INTEGER, values_json TEXT, created_at)`.
+- Indexes: `decompositions(dataset_id, column_id)`, `forecasts(dataset_id, column_id)`.
+
+v20 — Plugin system (analytics & charts)
+- New `plugins(id PK, type TEXT, name TEXT, version TEXT, enabled INTEGER, manifest_json TEXT, settings_json TEXT, installed_at DATETIME)`.
+- settings: add `plugins_registry_version` key.
+
+v21 — Encryption at rest (optional)
+- datasets: add `is_encrypted INTEGER DEFAULT 0`, `encryption_meta_json TEXT NULL`.
+- settings: secure storage key references not stored in DB; only metadata.
+
+v22 — GPU acceleration (optional)
+- No schema changes.
+
+v23 — Accessibility deep dive
+- No schema changes; tests and docs only.
+
+v24 — Collaboration & portability foundations (optional)
+- New `bundles(id PK, dataset_id FK, kind TEXT, path TEXT, created_at)` to export/import saved searches and metadata bundles.
+
+v25 — Cloud sync & remote sources (optional)
+- New `sync_accounts(id PK, provider TEXT, email TEXT, created_at)`.
+- New `sync_state(id PK, dataset_id FK, last_pushed_at, last_pulled_at, version TEXT)`.
+- New `sync_queue(id PK, dataset_id FK, entity TEXT, entity_id TEXT, op TEXT, payload_json TEXT, queued_at)`.
+
+v26 — Completeness & polish
+- Finalize indexes based on telemetry (local only) and usage; add foreign key constraints where previously deferred.
+- Add `CHECK` constraints for enums (method/type) where supported.
+- Vacuum/analyze guidance and maintenance routines.
+
+Backward/forward compatibility
+- All new tables/columns use NULLable fields or sensible defaults.
+- Feature flags in `settings` gate use of optional tables (encryption, GPU, cloud).
+- Migrations are idempotent; re-runnable guard clauses prevent double-application.
+
 ## 5. Key flows (sequence summaries)
 1) Import
 - User picks CSV and DB location → stream rows; infer types from sample then refine; write to SQLite.
