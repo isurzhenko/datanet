@@ -32,6 +32,7 @@ Offline, single‑user app. Data imported from CSV is stored locally in SQLite. 
 	- Chart adapters (time series, bar, line, pie, scatter, heatmap)
 	- Cross-filter controller (linked brushing/selection)
 	- Theming, locale-aware formatting, dark mode
+	- See DESIGN_SYSTEM.md for tokens, components, and chart style standards.
 - Export
 	- PNG (RepaintBoundary capture)
 	- PDF (printing or Syncfusion PDF)
@@ -198,6 +199,7 @@ Outcome: adding a new metric or chart is primarily a registry entry + one focuse
 	- Chart plugin: `spec.json` (encodings, interactions supported) + Flutter widget factory.
 - Registration: scan `plugins/` folder; entries stored in `settings` table; enable/disable per dataset.
 - Security: only local, user-installed plugins; no remote execution; sandbox via isolate boundaries.
+ - Theming: chart plugins must implement the adapter defined in `PLUGIN_THEMING_ADAPTER.md` to integrate with tokens (light/dark/high-contrast).
 
 ### 14.4 Encryption at rest (optional)
 - Approach: use SQLCipher-compatible build on platforms that support it; otherwise wrap DB file with OS-level encryption (FileProtection on iOS, Keychain+Secure Enclave for keys on macOS/iOS, DPAPI on Windows).

@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://datanet.dev/schemas/tokens.schema.json",
+  "title": "Datanet Design Tokens",
+  "type": "object",
+  "required": ["version", "colors", "spacing", "typography", "chart"],
+  "properties": {
+    "version": {"type": "string"},
+    "colors": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-zA-Z0-9_-]+$": {
+          "type": "object",
+          "properties": {
+            "light": {"type": "string", "pattern": "^#([0-9A-Fa-f]{6})$"},
+            "dark": {"type": "string", "pattern": "^#([0-9A-Fa-f]{6})$"}
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "properties": {
+        "xs": {"type": "integer", "minimum": 0},
+        "sm": {"type": "integer", "minimum": 0},
+        "md": {"type": "integer", "minimum": 0},
+        "lg": {"type": "integer", "minimum": 0},
+        "xl": {"type": "integer", "minimum": 0},
+        "xxl": {"type": "integer", "minimum": 0}
+      },
+      "required": ["xs", "sm", "md", "lg", "xl", "xxl"],
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "patternProperties": {
+        "^[A-Za-z0-9_-]+$": {
+          "type": "object",
+          "properties": {
+            "size": {"type": "integer", "minimum": 8},
+            "weight": {"type": "string", "enum": ["regular", "medium", "semibold", "bold"]},
+            "lineHeight": {"type": "number", "minimum": 1.1, "maximum": 2.0},
+            "fontFamily": {"type": "string"}
+          },
+          "required": ["size", "weight", "lineHeight"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "properties": {
+        "categoricalSequence": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^#([0-9A-Fa-f]{6})$"},
+          "minItems": 1
+        },
+        "sequentialGradient": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^#([0-9A-Fa-f]{6})$"},
+          "minItems": 2
+        },
+        "divergingGradient": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^#([0-9A-Fa-f]{6})$"},
+          "minItems": 3
+        }
+      },
+      "required": ["categoricalSequence"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,6 +1,7 @@
 # UI/UX Specification — Datanet v1
 
 This document defines the complete v1 UI flow, screens, navigation, key components, interactions, and edge cases. It targets Flutter implementation across desktop and mobile with feature parity.
+Design tokens, component styling, and accessibility guidelines are defined in DESIGN_SYSTEM.md.
 
 ## 1. Navigation model
 - Entry: Splash → Onboarding (first run only) → Home
