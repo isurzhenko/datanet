@@ -30,3 +30,20 @@ flutter create .
 ```
 
 Then run the app from this `app` directory in your desired platform.
+
+## Continuous Integration
+GitHub Actions workflows build artifacts for all supported platforms (see `.github/workflows/`).
+
+Desktop workflow (`build-desktop.yml`) produces per-OS release bundles uploaded as artifacts:
+- macOS: `app/build/macos/Build/Products/Release/datanet.app` (zipped by artifact uploader)
+- Linux: `app/build/linux/x64/release/bundle/`
+- Windows: `app/build/windows/runner/Release/`
+
+Mobile workflow (`build-mobile.yml`) produces:
+- Android APK: `app/build/app/outputs/flutter-apk/app-release.apk`
+- Android App Bundle (Play Store): `app/build/app/outputs/bundle/release/app-release.aab`
+- iOS (no codesign) raw build products: `app/build/ios/iphoneos/` (requires local signing for distribution)
+
+Test workflow (`test.yml`) runs static analysis (`flutter analyze`) and the widget smoke tests.
+
+High-contrast provider currently toggles a flag; a later step will branch theme colors (contrast ratios per `DESIGN_SYSTEM.md`).

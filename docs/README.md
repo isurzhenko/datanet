@@ -104,6 +104,7 @@ If you have specific data sources, chart types, or analytical methods you’d li
  - Filter DSL Specification: FILTER_DSL.md
  - UI/UX Specification (v1): UI_V1.md
  - Design System: DESIGN_SYSTEM.md
+ - CI Workflows: see `.github/workflows/` for build & test automation (desktop, mobile, analysis)
 
 ### Tech stack (selected)
 - Flutter (Dart) single codebase for iOS, Android, macOS, Windows, Linux
