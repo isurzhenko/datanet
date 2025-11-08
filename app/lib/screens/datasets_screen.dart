@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:datanet/screens/import_wizard_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:datanet/widgets/app_scaffold.dart';
 import 'package:datanet/components/components.dart';
@@ -13,7 +14,11 @@ class DatasetsScreen extends ConsumerWidget {
     return AppScaffold(
       title: 'Datasets',
       actions: [
-        AppButton(label: 'Import CSV', onPressed: () => Navigator.of(context).pushNamed('/import')),
+          AppButton(label: 'Import CSV', onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ImportWizardScreen()),
+            );
+          }),
       ],
       body: Padding(
         padding: const EdgeInsets.all(24),

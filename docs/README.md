@@ -137,6 +137,9 @@ Key implementation points:
 - Schema version: `schemaVersion = 3` with additive migrations. Upgrades create new tables and indexes idempotently.
 - Indexes: dataset-level lookups accelerated via `idx_dataset_columns_dataset_id` and `idx_dataset_rows_dataset_id`.
 - Import pipeline: CSV import runs inside a single transaction; columns and rows are batched for speed and atomicity.
+	- Delimiter handling: Wizard supports comma/semicolon/tab/pipe or auto‑detects the delimiter during preview/import.
+	- Schema overrides: Users can override inferred column types in the preview before importing; overrides are stored in column metadata.
+	- Streaming import: Large files are processed in chunks with determinate progress and cancel support; invalid rows are skipped and surfaced as error entries for review.
 - Data model (v1 minimal):
 	- `datasets` basic metadata (name, path, rows, cols).
 	- `dataset_columns` inferred type & ordering.

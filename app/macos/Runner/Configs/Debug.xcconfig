@@ -1,3 +1,6 @@
 #include "Pods-Bridge.debug.xcconfig"
 #include "../../Flutter/Flutter-Debug.xcconfig"
 #include "Warnings.xcconfig"
+
+// Allow modified entitlements during debug builds (development convenience)
+CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES

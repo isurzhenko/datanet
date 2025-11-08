@@ -49,10 +49,12 @@ final csvPreviewProvider = FutureProvider<CsvPreview?>((ref) async {
   if (opts.path == null) return null;
   final db = ref.watch(databaseProvider);
   final importer = CsvImporter(db);
+  final overrides = ref.watch(typeOverridesProvider);
   final preview = await importer.preview(CsvImportOptions(
     path: opts.path!,
     delimiter: opts.delimiter,
     hasHeader: opts.hasHeader,
+    typeOverrides: overrides,
   ));
   return preview;
 });
@@ -63,13 +65,17 @@ class ImportProgressState {
   final int? total;
   final int? datasetId;
   final String? error;
-  const ImportProgressState({this.running = false, this.processed = 0, this.total, this.datasetId, this.error});
-  ImportProgressState copyWith({bool? running, int? processed, int? total, int? datasetId, String? error}) => ImportProgressState(
+  final int skipped;
+  final List<ImportRowError> errors;
+  const ImportProgressState({this.running = false, this.processed = 0, this.total, this.datasetId, this.error, this.skipped = 0, this.errors = const []});
+  ImportProgressState copyWith({bool? running, int? processed, int? total, int? datasetId, String? error, int? skipped, List<ImportRowError>? errors}) => ImportProgressState(
         running: running ?? this.running,
         processed: processed ?? this.processed,
         total: total ?? this.total,
         datasetId: datasetId ?? this.datasetId,
         error: error,
+        skipped: skipped ?? this.skipped,
+        errors: errors ?? this.errors,
       );
 }
 
@@ -86,23 +92,66 @@ class ImportController extends StateNotifier<ImportProgressState> {
     try {
   final db = ref.read(databaseProvider);
       final importer = CsvImporter(db);
-      int? total; // unknown until parse
-      final id = await importer.importFile(
+      final overrides = ref.read(typeOverridesProvider);
+      final outcome = await importer.importWithProgress(
         CsvImportOptions(
           path: opts.path!,
           delimiter: opts.delimiter,
           hasHeader: opts.hasHeader,
           datasetName: opts.nameOverride ?? File(opts.path!).uri.pathSegments.last,
+          typeOverrides: overrides,
         ),
-        onProgress: (p) => state = state.copyWith(processed: p, total: total),
+        onProgress: (p, t) => state = state.copyWith(processed: p, total: t),
         isCancelled: () => _cancelled,
       );
-      state = state.copyWith(running: false, datasetId: id);
+      state = state.copyWith(running: false, datasetId: outcome.datasetId, processed: outcome.processed, total: outcome.total, skipped: outcome.skipped, errors: outcome.errors);
       ref.invalidate(datasetsProvider); // refresh list
     } catch (e) {
       state = state.copyWith(running: false, error: e.toString());
     }
   }
+
+  Future<String?> exportErrors(String suggestedPath) async {
+    final errs = state.errors;
+    if (errs.isEmpty) return null;
+    final preview = await ref.read(csvPreviewProvider.future);
+    if (preview == null) return null;
+    final db = ref.read(databaseProvider);
+    final importer = CsvImporter(db);
+    final out = await importer.exportErrorsCsv(suggestedPath, preview.headers, errs);
+    return out;
+  }
+
+  Future<(int processed, int skipped)?> retryFailedRows() async {
+    if (state.errors.isEmpty || state.datasetId == null) return null;
+    final opts = ref.read(importOptionsProvider);
+    final overrides = ref.read(typeOverridesProvider);
+    final db = ref.read(databaseProvider);
+    final importer = CsvImporter(db);
+    final indices = state.errors.map((e) => e.rowIndex).toSet();
+    final result = await importer.retryFailedRows(
+      datasetId: state.datasetId!,
+      options: CsvImportOptions(
+        path: opts.path!,
+        delimiter: opts.delimiter,
+        hasHeader: opts.hasHeader,
+        datasetName: opts.nameOverride,
+        typeOverrides: overrides,
+      ),
+      errorIndices: indices,
+    );
+    // Update state
+    state = state.copyWith(
+      processed: state.processed + result.$1,
+      skipped: state.skipped + result.$2,
+      errors: result.$3,
+    );
+    ref.invalidate(datasetsProvider);
+    return (result.$1, result.$2);
+  }
 }
 
 final importControllerProvider = StateNotifierProvider<ImportController, ImportProgressState>((ref) => ImportController(ref));
+
+// Per-column type overrides. Length matches preview.headers length when set.
+final typeOverridesProvider = StateProvider<List<InferredType>?>((ref) => null);

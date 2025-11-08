@@ -17,7 +17,7 @@ import 'package:datanet/screens/filter_builder_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const DatanetApp());
+  runApp(const ProviderScope(child: DatanetApp()));
 }
 
 class DatanetApp extends StatefulWidget {
@@ -52,7 +52,7 @@ class _DatanetAppState extends State<DatanetApp> {
       routes: {
         '/splash': (_) => const SplashScreen(),
         '/onboarding': (_) => const OnboardingScreen(),
-        '/home': (_) => const ProviderScope(child: _RootNav()),
+        '/home': (_) => const _RootNav(),
         '/import': (_) => const ImportWizardScreen(),
         '/chart': (_) => const ChartDetailScreen(),
         '/filters': (_) => const FilterBuilderScreen(),
