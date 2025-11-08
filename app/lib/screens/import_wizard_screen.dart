@@ -15,6 +15,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
   int _step = 0;
   late final TextEditingController _nameController;
   late final ScrollController _previewScrollController;
+  bool _showOverrides = false;
 
   @override
   void initState() {
@@ -175,29 +176,39 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 12),
-                                        ExpansionTile(
-                                          dense: true,
-                                          title: const Text('Column types'),
+                                        Row(
                                           children: [
-                                            SingleChildScrollView(
-                                              scrollDirection: Axis.horizontal,
-                                              child: Padding(
-                                                padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
-                                                child: _TypeOverridesRow(
-                                                  headers: preview.headers,
-                                                  types: overrides ?? preview.types,
-                                                  onTypeChange: (index, type) {
-                                                    final list = List<InferredType>.from(overrides ?? preview.types);
-                                                    if (index < list.length) {
-                                                      list[index] = type;
-                                                      ref.read(typeOverridesProvider.notifier).state = list;
-                                                    }
-                                                  },
-                                                ),
-                                              ),
+                                            IconButton(
+                                              icon: Icon(_showOverrides ? Icons.expand_less : Icons.expand_more),
+                                              onPressed: () => setState(() => _showOverrides = !_showOverrides),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            const Text('Column types'),
+                                            const Spacer(),
+                                            TextButton(
+                                              onPressed: () => setState(() => _showOverrides = !_showOverrides),
+                                              child: Text(_showOverrides ? 'Hide' : 'Show'),
                                             ),
                                           ],
                                         ),
+                                        if (_showOverrides)
+                                          SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
+                                              child: _TypeOverridesRow(
+                                                headers: preview.headers,
+                                                types: overrides ?? preview.types,
+                                                onTypeChange: (index, type) {
+                                                  final list = List<InferredType>.from(overrides ?? preview.types);
+                                                  if (index < list.length) {
+                                                    list[index] = type;
+                                                    ref.read(typeOverridesProvider.notifier).state = list;
+                                                  }
+                                                },
+                                              ),
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ),
